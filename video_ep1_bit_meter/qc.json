@@ -1,0 +1,18 @@
+{
+  "file": "ep1.mp4",
+  "size_bytes": 15010191,
+  "size_mb": 14.31,
+  "tts_engine": "Qwen3-TTS-12Hz-1.7B-CustomVoice (Local GPU)",
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "voice": "Uncle_Fu",
+  "alignment_mode": "exact-per-subtitle-wav",
+  "subtitles_verified": 64,
+  "max_subtitle_onset_deviation_ms": 3.08,
+  "total_duration_s": 259.903,
+  "ffmpeg_xerror_decode": "PASS",
+  "streams": [
+    "Duration: 00:04:19.93, start: 0.000000, bitrate: 461 kb/s",
+    "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1280x720, 344 kb/s, 30 fps, 30 tbr, 15360 tbn (default)",
+    "Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 24000 Hz, mono, fltp, 111 kb/s (default)"
+  ]
+}

@@ -1,0 +1,26 @@
+# Python & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ManimCE generated media, TeX & partial movie caches
+**/media/
+**/check_frames/
+**/check_s3*/
+**/check_s4*/
+
+# Generated audio, TTS auditions, and large rendered videos
+*.mp4
+*.wav
+*.mp3
+**/cache/
+**/audio/
+**/voice_audition/
+**/qwen3_audition*/
+**/qwen3_calm_test*/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
