@@ -1,0 +1,30 @@
+{
+  "file": "ep2_part1_lower_bound.mp4",
+  "duration_sec": 174.41,
+  "size_mb": 13.52,
+  "subtitles_count": 43,
+  "sfx_count": 82,
+  "ffmpeg_xerror_exit": 0,
+  "scenes": [
+    {
+      "name": "scene01",
+      "start": 0.0,
+      "duration": 13.23
+    },
+    {
+      "name": "scene02",
+      "start": 12.93,
+      "duration": 46.53
+    },
+    {
+      "name": "scene03",
+      "start": 59.16,
+      "duration": 76.09
+    },
+    {
+      "name": "scene04",
+      "start": 134.95,
+      "duration": 39.46
+    }
+  ]
+}
