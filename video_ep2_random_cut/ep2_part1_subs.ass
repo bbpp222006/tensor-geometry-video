@@ -6,7 +6,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Microsoft YaHei,24,&H00FFF8F3,&H000000FF,&H600B0F1A,&H600B0F1A,-1,0,0,0,100,100,0.5,0,3,6,0,2,36,36,12,1
+Style: Default,Microsoft YaHei,22,&H00FFF8F3,&H000000FF,&H600B0F1A,&H600B0F1A,-1,0,0,0,100,100,0.5,0,3,6,0,2,36,36,12,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

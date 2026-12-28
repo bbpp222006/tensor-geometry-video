@@ -7,9 +7,12 @@ from math import ceil, cos, pi, sin
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 from scipy.signal import butter, filtfilt
 
 ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parent
+LOGO_PATH = PROJECT_ROOT / "logo.png"
 MANIM_VID_DIR = ROOT / "manim_scenes" / "media" / "videos"
 FFMPEG = r"D:\minoconda\envs\manim\Scripts\ffmpeg.exe"
 SR = 44100
@@ -198,7 +201,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Microsoft YaHei,24,&H00FFF8F3,&H000000FF,&H600B0F1A,&H600B0F1A,-1,0,0,0,100,100,0.5,0,3,6,0,2,36,36,12,1
+Style: Default,Microsoft YaHei,22,&H00FFF8F3,&H000000FF,&H600B0F1A,&H600B0F1A,-1,0,0,0,100,100,0.5,0,3,6,0,2,36,36,12,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -348,6 +351,63 @@ def build_audio(total_sec: float, offsets: dict, subs: list, out_wav: Path):
     return sfx_count
 
 
+def build_watermark_png(out_png: Path):
+    """Build a crisp transparent bottom-right watermark: [logo.png] powered by 425powerai."""
+    if not LOGO_PATH.exists():
+        raise FileNotFoundError(f"Missing logo file: {LOGO_PATH}")
+
+    logo = Image.open(LOGO_PATH).convert("RGBA")
+    bbox = logo.getbbox()
+    if bbox:
+        logo = logo.crop(bbox)
+
+    target_h = 22
+    scale = target_h / max(1, logo.height)
+    target_w = max(1, int(round(logo.width * scale)))
+    logo = logo.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+    font_candidates = [
+        r"C:\Windows\Fonts\msyhbd.ttc",
+        r"C:\Windows\Fonts\msyh.ttc",
+        r"C:\Windows\Fonts\segoeui.ttf",
+    ]
+    font = None
+    for fp in font_candidates:
+        if Path(fp).exists():
+            font = ImageFont.truetype(fp, 14)
+            break
+    if font is None:
+        font = ImageFont.load_default()
+
+    label = "powered by 425powerai"
+    tmp_draw = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    tb = tmp_draw.textbbox((0, 0), label, font=font)
+    txt_w = tb[2] - tb[0]
+    txt_h = tb[3] - tb[1]
+
+    pad_x, pad_y, gap = 10, 6, 8
+    pill_w = pad_x * 2 + target_w + gap + txt_w
+    pill_h = max(target_h, txt_h) + pad_y * 2
+
+    canvas = Image.new("RGBA", (pill_w, pill_h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+    draw.rounded_rectangle(
+        [0, 0, pill_w - 1, pill_h - 1],
+        radius=8,
+        fill=(11, 15, 26, 188),
+        outline=(43, 67, 97, 210),
+        width=1,
+    )
+    logo_y = (pill_h - target_h) // 2
+    canvas.alpha_composite(logo, (pad_x, logo_y))
+    txt_x = pad_x + target_w + gap
+    txt_y = (pill_h - txt_h) // 2 - tb[1]
+    draw.text((txt_x, txt_y), label, font=font, fill=(226, 232, 240, 235))
+
+    canvas.save(out_png)
+    return pill_w, pill_h
+
+
 def main():
     durs = {}
     offsets = {}
@@ -375,9 +435,13 @@ def main():
     sfx_cnt = build_audio(total_sec, offsets, subs, wav_path)
     print(f"Synthesized stereo BGM + {sfx_cnt} dynamic SFX -> {wav_path.name}")
 
-    # 3. Assemble video with xfade transitions + burn ASS subtitles + mux AAC audio
+    # 2.5 Build bottom-right watermark PNG (logo.png + powered by 425powerai)
+    wm_path = ROOT / "watermark_425powerai.png"
+    wm_w, wm_h = build_watermark_png(wm_path)
+    print(f"Built watermark overlay ({wm_w}x{wm_h}) -> {wm_path.name}")
+
+    # 3. Assemble video with xfade transitions + burn ASS subtitles + bottom-right watermark + mux AAC audio
     out_mp4 = ROOT / "ep2_part1_lower_bound.mp4"
-    # Escape path for ffmpeg ass filter (use relative filename via cwd=ROOT)
     o1 = offsets["scene02"]
     o2 = offsets["scene03"]
     o3 = offsets["scene04"]
@@ -385,7 +449,8 @@ def main():
         f"[0:v][1:v]xfade=transition=fade:duration={XFADE_DUR}:offset={o1:.3f}[v01];"
         f"[v01][2:v]xfade=transition=fade:duration={XFADE_DUR}:offset={o2:.3f}[v012];"
         f"[v012][3:v]xfade=transition=fade:duration={XFADE_DUR}:offset={o3:.3f},"
-        f"ass=ep2_part1_subs.ass,format=yuv420p[vout]"
+        f"ass=ep2_part1_subs.ass[vsub];"
+        f"[vsub][5:v]overlay=W-w-14:H-h-10,format=yuv420p[vout]"
     )
 
     cmd = [
@@ -395,6 +460,7 @@ def main():
         "-i", str(CLIPS[2][1]),
         "-i", str(CLIPS[3][1]),
         "-i", str(wav_path),
+        "-i", str(wm_path),
         "-filter_complex", filter_complex,
         "-map", "[vout]",
         "-map", "4:a",
